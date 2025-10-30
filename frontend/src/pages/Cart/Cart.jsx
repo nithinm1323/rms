@@ -7,14 +7,37 @@ const Cart = () => {
   const {
     food_list,
     cartItems,
-    setCartItems,
-    addToCart,
+    // Note: Removed redundant items like setCartItems, addToCart
     removeFromCart,
     getTotalCartAmount,
-    url
+    url,
+    token // <--- CRUCIAL: Must include 'token' from global state
   } = useContext(StoreContext);
 
-  const navigate=useNavigate();
+  const navigate = useNavigate();
+
+  // ----------------------------------------------------
+  // FIX: This function checks for the security token before proceeding.
+  // ----------------------------------------------------
+  const handleCheckout = () => {
+    // Check if the user is logged in (if a token exists)
+    if (!token) {
+      // If NOT logged in, redirect them to the login/signup route
+      navigate('/login'); 
+    } else {
+      // If logged in, proceed to the order page
+      navigate('/order');
+    }
+  };
+
+  // If the cart is empty, redirect back to the home page (Good UX)
+  if (getTotalCartAmount() === 0) {
+    return (
+      <div className="cart-empty-message">
+        <p>Your cart is empty! <span onClick={() => navigate('/')}>Start ordering now.</span></p>
+      </div>
+    );
+  }
 
   return (
     <div className="cart">
@@ -32,7 +55,7 @@ const Cart = () => {
         {food_list.map((item, index) => {
           if (cartItems[item._id] > 0) {
             return (
-              <div>
+              <div key={item._id}>
                 <div className="cart-items-title cart-items-item">
                   <img src={url+"/images/"+item.image} alt="" />
                   <p>{item.name}</p>
@@ -47,6 +70,7 @@ const Cart = () => {
               </div>
             );
           }
+          return null;
         })}
       </div>
       <div className="cart-bottom">
@@ -68,7 +92,10 @@ const Cart = () => {
               <b>${getTotalCartAmount()===0?0:getTotalCartAmount()+2}</b>
             </div>
           </div>
-          <button onClick={()=>navigate('/order')}>PROCEED TO CHECKOUT</button>
+          
+          {/* FIX: Button calls the handleCheckout function for the security check */}
+          <button onClick={handleCheckout}>PROCEED TO CHECKOUT</button>
+          
         </div>
         <div className="cart-promocode">
           <div>
